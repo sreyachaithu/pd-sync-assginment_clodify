@@ -1,15 +1,15 @@
 {
-  "fullName": "Jason",
-  "emailAdress": "Jason@email.com",
+  "fullName": "Chaithanya Bommanaveni",
+  "emailAdress": "chaithanyabommanaveni@gmail.com",
   "phoneNumber": {
-    "home": "123-456-7890",
-    "work": "098-765-4321"
+    "mobile": "+918688451168",
+    "work": "+918978366980"
   },
   "address": {
-    "country": "USA",
-    "street": "123 Main St",
-    "city": "Anytown",
-    "state": "CA",
-    "zip": "12345"
+    "country": "India",
+    "street": "123 Pochamma Street",
+    "city": "Jagitial",
+    "state": "Telangana",
+    "zip": "505327"
   }
 }
