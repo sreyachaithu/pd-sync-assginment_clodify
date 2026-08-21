@@ -1,44 +1,36 @@
-Pipedrive Data Synchronization Assignment
-📌 Project Overview
-This project syncs customer data into Pipedrive CRM.
+# Pipedrive Data Synchronization Assignment
 
-It reads person details from src/mappings/inputData.json and uses the rules in src/mappings/mappings.json to map those details to Pipedrive's database structure. Before adding anyone, it checks Pipedrive to see if that person already exists:
+## 📌 Project Overview
+This project syncs person data from `src/mappings/inputData.json` to Pipedrive CRM based on field mapping rules in `src/mappings/mappings.json`. It searches Pipedrive for an existing person by name:
+* **If found:** Updates the existing person record.
+* **If not found:** Creates a new person record.
 
-If found: It updates their existing profile.
+---
 
-If not found: It creates a brand-new profile.
+## 🚀 How to Run the Project
 
-🚀 How to Run the Project
-1. Install Dependencies
-Bash
+### Step 1: Install dependencies
+```bash
 npm install
-2. Set Up Environment Variables
-Create a .env file in the main project folder and add your Pipedrive credentials:
-
-Code snippet
-PIPEDRIVE_API_KEY=your_actual_api_token
+### Step 2: Create a .env file in the root directory
+PIPEDRIVE_API_KEY=your_api_token
 PIPEDRIVE_COMPANY_DOMAIN=your_company_subdomain
-3. Run the Script
-Bash
+### Step 3: Run the project
 npm run dev
-What happens when you run it:
 
-First run: Creates a new person in Pipedrive.
+** Verification: Running the command once creates the person in Pipedrive. Running it a second time updates the existing record instead of creating a duplicate.
+🛠️ Implementation Approach
+Dynamic Path Resolution: Uses getByPath() to resolve nested JSON paths (e.g., phoneNumber.home), ensuring mapping logic works dynamically with any field layout.
 
-Second run: Recognizes the person already exists and updates their details instead of creating a duplicate.
+Search Before Write: Checks Pipedrive via /persons/search using the mapped name value before executing a PUT (update) or POST (create) request.
 
-🛠️ How It Works (Technical Approach)
-Flexible Field Reading (getByPath): Reads nested JSON fields (like phoneNumber.home or address.city) dynamically. You can change mappings.json without touching the code.
-
-Search Before Saving: Looks up the person by their name in Pipedrive before making changes.
-
-Automatic Format Conversion: Converts simple strings (like emails and phone numbers) into Pipedrive's required array format ([{ label, value, primary }]).
+Field Formatting: Automatically structures plain string fields into Pipedrive's expected array format ([{ label, value, primary }]).
 
 🛡️ Edge Cases Handled
-Missing or Broken Field Paths: If mappings.json points to a path that doesn't exist in inputData.json, the app won't crash. It logs a friendly warning, skips that single field, and syncs the rest of the data safely.
+Missing Mapping Paths: If a key path in mappings.json does not exist in inputData.json, getByPath() returns undefined. The field is skipped with a warning, allowing the rest of the sync to finish safely.
 
-Preventing Duplicate Contacts: Before creating a record, the app searches Pipedrive by name. If a match exists, it updates that person's profile using their existing ID instead of creating a duplicate.
+Duplicate Prevention: Always searches Pipedrive by name first. If an existing record ID is found, it updates that record instead of creating a duplicate contact.
 
-Multiple People with the Same Name: If a search returns multiple contacts with the exact same name, the app stops and logs a clear error instead of guessing and overwriting the wrong person's data.
+Ambiguous Name Matches: If search returns multiple people with the exact same name, the process halts and logs a clear error to prevent overwriting the wrong person's data.
 
-Clear API Error Messaging: Instead of generic error messages, the app identifies exact API failures (e.g., 401 Unauthorized for bad API keys, 404 Not Found, or 429 Rate Limited).
+Specific API Errors: Catches and logs explicit HTTP status errors (such as 401 Unauthorized for bad tokens or 429 Rate Limited) rather than failing silently with a generic error.
